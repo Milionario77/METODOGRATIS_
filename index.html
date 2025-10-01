@@ -1,0 +1,114 @@
+import React, { useEffect, useRef, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Lock, Unlock } from "lucide-react";
+
+export default function METODO_GRATIS_Landing() {
+  const canvasRef = useRef(null);
+  const [unlocked, setUnlocked] = useState(false);
+  const redirectLink = "https://bio.site/traderIA";
+
+  // Matrix / código caindo - canvas
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext("2d");
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    const letters = "01ABCDEF0123456789".split("");
+    const fontSize = 14;
+    const columns = Math.floor(width / fontSize);
+    const drops = new Array(columns).fill(1);
+
+    function draw() {
+      ctx.fillStyle = "rgba(0, 0, 0, 0.06)"; // trail
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.fillStyle = "#00ff88"; // greenish code
+      ctx.font = `${fontSize}px monospace`;
+
+      for (let i = 0; i < drops.length; i++) {
+        const text = letters[Math.floor(Math.random() * letters.length)];
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+        if (drops[i] * fontSize > height && Math.random() > 0.975) drops[i] = 0;
+        drops[i]++;
+      }
+    }
+
+    let rafId;
+    function loop() {
+      draw();
+      rafId = requestAnimationFrame(loop);
+    }
+    loop();
+
+    function handleResize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", handleResize);
+    };
+  }, []);
+
+  // Handle click: animate unlock then redirect
+  function handleAccessClick() {
+    if (unlocked) return; // evitar múltiplos clicks
+    setUnlocked(true);
+
+    // redireciona após animação (600ms)
+    setTimeout(() => {
+      window.location.href = redirectLink;
+    }, 650);
+  }
+
+  return (
+    <div className="relative min-h-screen overflow-hidden bg-black text-white flex items-center justify-center">
+      {/* canvas de fundo com efeito 'código caindo' */}
+      <canvas ref={canvasRef} className="absolute inset-0 -z-10" />
+
+      <div className="z-10 max-w-3xl p-8 text-center">
+        <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight">
+          {/* METODO GRATIS maiúsculo e negrito */}
+          <span className="uppercase">METODO GRATIS</span>
+        </h1>
+
+        {/* bio em minúsculo */}
+        <p className="mt-4 text-sm md:text-lg lowercase text-gray-200">
+          robô gratuito e vip para trader
+        </p>
+
+        <div className="mt-10 flex justify-center">
+          <motion.button
+            onClick={handleAccessClick}
+            initial={{ scale: 1 }}
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.98 }}
+            className="relative flex items-center gap-4 px-8 py-5 rounded-2xl shadow-2xl border-0 focus:outline-none focus:ring-4 focus:ring-green-400"
+            style={{ background: "linear-gradient(90deg,#0ea55b,#10b981)" }}
+            aria-label="Acesse aqui"
+          >
+            {/* animação do cadeado */}
+            <div className="w-10 h-10 flex items-center justify-center">
+              <AnimatePresence initial={false}>
+                {!unlocked ? (
+                  <motion.div
+                    key="locked"
+                    initial={{ rotate: -20, opacity: 0 }}
+                    animate={{ rotate: 0, opacity: 1 }}
+                    exit={{ rotate: 20, opacity: 0, y: -6 }}
+                    transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                  >
+                    <Lock className="w-6 h-6 text-black" />
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="unlocked"
+                    initial={{ rotate: -120, scale: 0.2, opacity: 0 }}
+                    animate={{ rotate: 0, scale: 1, opacity: 1 }}
+                    transition={{ type: "spring", stiffness: 300, damping: 18 }}
+                  >
+                    <Unlock classN
